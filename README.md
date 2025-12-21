@@ -104,8 +104,9 @@ Earn points through multiple ways:
 
 ### Requirements
 - Unreal Engine 5.3 or higher
-- Visual Studio 2022 (for Windows)
 - C++17 compiler support
+- **Windows**: Visual Studio 2022
+- **macOS**: Xcode 14.1 or higher
 
 ### Building the Project
 
@@ -114,6 +115,8 @@ Earn points through multiple ways:
    git clone <repository-url>
    cd unreal-maze
    ```
+
+#### For Windows (Visual Studio)
 
 2. **Generate project files**
    - Right-click `MazeRunner.uproject`
@@ -126,6 +129,26 @@ Earn points through multiple ways:
 4. **Open in Unreal Editor**
    - Double-click `MazeRunner.uproject`
    - Wait for initial compilation
+
+#### For macOS (Xcode)
+
+2. **Generate project files**
+   - Right-click `MazeRunner.uproject`
+   - Select "Services" > "Generate Xcode Project"
+   - Or from Terminal:
+     ```bash
+     /path/to/UnrealEngine/Engine/Build/BatchFiles/Mac/GenerateProjectFiles.sh -project="$(pwd)/MazeRunner.uproject" -game
+     ```
+
+3. **Open in Xcode**
+   - Open `MazeRunner.xcworkspace`
+   - Select the "MazeRunner - Mac" scheme
+   - Build the project (Cmd+B)
+
+4. **Open in Unreal Editor**
+   - Double-click `MazeRunner.uproject`
+   - Wait for initial compilation
+   - If prompted, select "Yes" to rebuild modules
 
 ### Setting Up the Level
 
