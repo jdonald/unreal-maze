@@ -63,8 +63,9 @@ void AMazePlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 	// Set up action bindings
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
-		// Moving
-		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AMazePlayerCharacter::Move);
+		// Moving - separate forward/back and left/right for simpler configuration
+		EnhancedInputComponent->BindAction(MoveForwardAction, ETriggerEvent::Triggered, this, &AMazePlayerCharacter::MoveForward);
+		EnhancedInputComponent->BindAction(MoveRightAction, ETriggerEvent::Triggered, this, &AMazePlayerCharacter::MoveRight);
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AMazePlayerCharacter::Look);
@@ -98,25 +99,31 @@ void AMazePlayerCharacter::Tick(float DeltaTime)
 	}
 }
 
-void AMazePlayerCharacter::Move(const FInputActionValue& Value)
+void AMazePlayerCharacter::MoveForward(const FInputActionValue& Value)
 {
-	// Input is a Vector2D
-	FVector2D MovementVector = Value.Get<FVector2D>();
+	// Input is a 1D axis (positive = forward, negative = backward)
+	float MovementValue = Value.Get<float>();
 
 	if (Controller != nullptr)
 	{
-		// Get forward and right directions
 		const FRotator Rotation = Controller->GetControlRotation();
 		const FRotator YawRotation(0, Rotation.Yaw, 0);
-
-		// Forward direction
 		const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
-		// Right direction
-		const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+		AddMovementInput(ForwardDirection, MovementValue);
+	}
+}
 
-		// Add movement
-		AddMovementInput(ForwardDirection, MovementVector.Y);
-		AddMovementInput(RightDirection, MovementVector.X);
+void AMazePlayerCharacter::MoveRight(const FInputActionValue& Value)
+{
+	// Input is a 1D axis (positive = right, negative = left)
+	float MovementValue = Value.Get<float>();
+
+	if (Controller != nullptr)
+	{
+		const FRotator Rotation = Controller->GetControlRotation();
+		const FRotator YawRotation(0, Rotation.Yaw, 0);
+		const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+		AddMovementInput(RightDirection, MovementValue);
 	}
 }
 
