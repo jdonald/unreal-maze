@@ -55,7 +55,7 @@ def setup_maze_level():
         light_component = directional_light.get_component_by_class(unreal.DirectionalLightComponent)
         if light_component:
             light_component.set_editor_property("intensity", 4.0)
-            light_component.set_editor_property("light_color", unreal.LinearColor(1.0, 0.95, 0.85, 1.0))
+            # Use default light color (warm white)
         print("✓ Added Directional Light")
 
     # 3. Add Sky Light
