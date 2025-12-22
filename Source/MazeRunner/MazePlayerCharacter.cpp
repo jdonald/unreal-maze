@@ -89,6 +89,28 @@ void AMazePlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	// DEBUG: Automatic movement to test if movement system works
+	// Remove this block once input is confirmed working
+	{
+		// Walk forward
+		const FRotator Rotation = Controller ? Controller->GetControlRotation() : GetActorRotation();
+		const FRotator YawRotation(0, Rotation.Yaw, 0);
+		const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
+		AddMovementInput(ForwardDirection, 0.5f);
+
+		// Turn left gradually
+		AddControllerYawInput(-0.3f);
+
+		// Jump periodically (every 2 seconds)
+		static float JumpTimer = 0.0f;
+		JumpTimer += DeltaTime;
+		if (JumpTimer > 2.0f)
+		{
+			Jump();
+			JumpTimer = 0.0f;
+		}
+	}
+
 	// Update sword attack cooldown
 	if (!bCanAttack)
 	{
