@@ -152,29 +152,77 @@ Earn points through multiple ways:
 
 ### Setting Up the Level
 
+#### Option A: Automated Setup (Recommended - 2 minutes)
+
+Use the provided Python script to automatically set up everything:
+
+1. **Enable Python Plugin** (one-time setup):
+   - Go to **Edit → Plugins**
+   - Search for "Python Editor Script Plugin"
+   - Check the box to enable it
+   - Restart editor if prompted
+
+2. **Run the setup script**:
+   - Open **Window → Developer Tools → Output Log**
+   - Switch to **Python** console (dropdown at bottom)
+   - Run these commands (update the path to match your system):
+     ```python
+     import sys
+     sys.path.append('/Users/jdonald/unreal-maze/Content/Python')  # Update this path
+     import setup_maze_level
+     setup_maze_level.setup_maze_level()
+     ```
+   - **OR** use **Tools → Execute Python Script** and select `Content/Python/setup_maze_level.py`
+
+3. **Finish the material** (the script can't automate this part):
+   - Open `Content/Materials/M_Hedge` in the Material Editor
+   - Hold **3** and click to create a `Constant3Vector` node
+   - Set it to green RGB(0, 0.5, 0)
+   - Connect to Base Color input
+   - Click **Apply** and **Save**
+
+4. **Press Play!** The maze should now be visible and playable.
+
+See `Content/Python/README_SETUP.md` for detailed instructions and troubleshooting.
+
+#### Option B: Manual Setup (15-20 minutes)
+
+If the automated script doesn't work, follow these steps:
+
 1. **Create the Main Level**
-   - Create a new level in `Content/Maps/MainLevel`
-   - Set it as the default map in Project Settings
+   - File → New Level → Empty Level
+   - Save as `Content/Maps/MainLevel`
+   - Edit → Project Settings → Maps & Modes → Set as default map
 
-2. **Add Maze Generator**
-   - Place `MazeGenerator` actor in the level
-   - Configure maze properties:
-     - Maze Width/Height (default: 21x21)
-     - Cell Size (default: 400 units)
-     - Wall Height (default: 300 units)
+2. **Add Lighting**
+   - Add **Directional Light** (intensity: 4.0, rotation: -45° pitch)
+   - Add **Sky Light** (intensity: 1.0)
+   - Add **Sky Atmosphere**
 
-3. **Assign Hedge Mesh and Material**
-   - Create or import a cube mesh for hedge walls
-   - Create a green material for hedge appearance
-   - Assign both to the MazeGenerator
+3. **Add Floor** (optional)
+   - Add a **Cube** static mesh actor
+   - Scale to (100, 100, 1)
+   - Position at Z = -50
 
-4. **Set Up Player Start**
-   - Place a Player Start actor in the level
-   - The game will reposition player to maze start on level begin
+4. **Add Player Start**
+   - Place **Player Start** actor at (0, 0, 200)
 
-5. **Create Power-Up Meshes**
-   - Design simple sphere or cube meshes for power-ups
-   - Differentiate Super Jump (cyan) and Flash Bomb (yellow) visually
+5. **Create Hedge Material**
+   - Content Browser → Right-click → Material
+   - Name it `M_Hedge`
+   - Set Base Color to green RGB(0, 0.5, 0)
+
+6. **Add Maze Generator**
+   - Find `MazeGenerator` in C++ Classes/MazeRunner
+   - Drag into level at (0, 0, 0)
+   - In Details panel:
+     - **Hedge Mesh**: /Engine/BasicShapes/Cube
+     - **Hedge Material**: M_Hedge you just created
+     - Maze Width/Height: 21
+     - Cell Size: 400
+     - Wall Height: 300
+
+7. **Press Play!**
 
 ### Blueprint Extensions (Optional)
 
