@@ -6,7 +6,17 @@
 			"description": "Default Uncontrolled Changelist",
 			"files": [
 				"/Users/jdonald/unreal-maze/Content/Maps/MainLevel.umap",
-				"/Users/jdonald/unreal-maze/Content/Materials/M_Hedge.uasset"
+				"/Users/jdonald/unreal-maze/Content/Materials/M_Hedge.uasset",
+				"/Users/jdonald/unreal-maze/Content/Input/IA_Move.uasset",
+				"/Users/jdonald/unreal-maze/Content/Input/IA_Look.uasset",
+				"/Users/jdonald/unreal-maze/Content/Input/IA_Jump.uasset",
+				"/Users/jdonald/unreal-maze/Content/Input/IA_Sword.uasset",
+				"/Users/jdonald/unreal-maze/Content/Input/IA_SuperJump.uasset",
+				"/Users/jdonald/unreal-maze/Content/Input/IA_FlashBomb.uasset",
+				"/Users/jdonald/unreal-maze/Content/Input/IMC_Default.uasset",
+				"/Users/jdonald/unreal-maze/Content/Blueprints/BP_Player.uasset",
+				"/Users/jdonald/unreal-maze/Content/Input/IA_MoveForward.uasset",
+				"/Users/jdonald/unreal-maze/Content/Input/IA_MoveRight.uasset"
 			]
 		}
 	]

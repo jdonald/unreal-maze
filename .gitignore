@@ -59,7 +59,10 @@ Saved/Screenshots/
 # Keep important saved config
 !Saved/Config/
 Saved/Config/*
-!Saved/Config/CrashReportClient/
+
+# Avoid unimportant auto-created
+Saved/AutoScreenshot.png
+Saved/Config/CrashReportClient/
 
 # IDE and platform files
 .vs/
