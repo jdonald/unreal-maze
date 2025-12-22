@@ -5,6 +5,9 @@
 #include "Kismet/GameplayStatics.h"
 #include "DrawDebugHelpers.h"
 #include "EnemyCharacter.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "InputActionValue.h"
 
 AMazePlayerCharacter::AMazePlayerCharacter()
 {
@@ -42,30 +45,43 @@ void AMazePlayerCharacter::BeginPlay()
 	CurrentHealth = MaxHealth;
 	SpawnLocation = GetActorLocation();
 	SpawnRotation = GetActorRotation();
+
+	// Add Input Mapping Context
+	if (APlayerController* PlayerController = Cast<APlayerController>(Controller))
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
+		{
+			Subsystem->AddMappingContext(DefaultMappingContext, 0);
+		}
+	}
 }
 
 void AMazePlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
-	// Movement bindings
-	PlayerInputComponent->BindAxis("MoveForward", this, &AMazePlayerCharacter::MoveForward);
-	PlayerInputComponent->BindAxis("MoveRight", this, &AMazePlayerCharacter::MoveRight);
+	// Set up action bindings
+	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
+	{
+		// Moving
+		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AMazePlayerCharacter::Move);
 
-	// Look bindings
-	PlayerInputComponent->BindAxis("LookUp", this, &AMazePlayerCharacter::LookUp);
-	PlayerInputComponent->BindAxis("Turn", this, &AMazePlayerCharacter::Turn);
+		// Looking
+		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AMazePlayerCharacter::Look);
 
-	// Jump bindings
-	PlayerInputComponent->BindAction("Jump", IE_Pressed, this, &AMazePlayerCharacter::StartJump);
-	PlayerInputComponent->BindAction("Jump", IE_Released, this, &AMazePlayerCharacter::StopJump);
+		// Jumping
+		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &AMazePlayerCharacter::StartJump);
+		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &AMazePlayerCharacter::StopJump);
 
-	// Sword attack binding (Ctrl)
-	PlayerInputComponent->BindAction("SwingSword", IE_Pressed, this, &AMazePlayerCharacter::SwingSword);
+		// Sword Attack
+		EnhancedInputComponent->BindAction(SwordAction, ETriggerEvent::Triggered, this, &AMazePlayerCharacter::PerformSwordAttack);
 
-	// Power-up bindings
-	PlayerInputComponent->BindAction("UseSuperJump", IE_Pressed, this, &AMazePlayerCharacter::UseSuperJump);
-	PlayerInputComponent->BindAction("UseFlashBomb", IE_Pressed, this, &AMazePlayerCharacter::UseFlashBomb);
+		// Super Jump
+		EnhancedInputComponent->BindAction(SuperJumpAction, ETriggerEvent::Triggered, this, &AMazePlayerCharacter::ActivateSuperJump);
+
+		// Flash Bomb
+		EnhancedInputComponent->BindAction(FlashBombAction, ETriggerEvent::Triggered, this, &AMazePlayerCharacter::ActivateFlashBomb);
+	}
 }
 
 void AMazePlayerCharacter::Tick(float DeltaTime)
@@ -82,56 +98,64 @@ void AMazePlayerCharacter::Tick(float DeltaTime)
 	}
 }
 
-void AMazePlayerCharacter::MoveForward(float Value)
+void AMazePlayerCharacter::Move(const FInputActionValue& Value)
 {
-	if (Value != 0.0f)
+	// Input is a Vector2D
+	FVector2D MovementVector = Value.Get<FVector2D>();
+
+	if (Controller != nullptr)
 	{
-		// Get forward direction
+		// Get forward and right directions
 		const FRotator Rotation = Controller->GetControlRotation();
 		const FRotator YawRotation(0, Rotation.Yaw, 0);
-		const FVector Direction = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
 
-		AddMovementInput(Direction, Value);
+		// Forward direction
+		const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
+		// Right direction
+		const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+
+		// Add movement
+		AddMovementInput(ForwardDirection, MovementVector.Y);
+		AddMovementInput(RightDirection, MovementVector.X);
 	}
 }
 
-void AMazePlayerCharacter::MoveRight(float Value)
+void AMazePlayerCharacter::Look(const FInputActionValue& Value)
 {
-	if (Value != 0.0f)
-	{
-		// Get right direction
-		const FRotator Rotation = Controller->GetControlRotation();
-		const FRotator YawRotation(0, Rotation.Yaw, 0);
-		const FVector Direction = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+	// Input is a Vector2D
+	FVector2D LookAxisVector = Value.Get<FVector2D>();
 
-		AddMovementInput(Direction, Value);
+	if (Controller != nullptr)
+	{
+		// Add yaw and pitch input to controller
+		AddControllerYawInput(LookAxisVector.X * MouseSensitivity);
+		AddControllerPitchInput(LookAxisVector.Y * MouseSensitivity);
 	}
 }
 
-void AMazePlayerCharacter::LookUp(float Value)
-{
-	if (Value != 0.0f)
-	{
-		AddControllerPitchInput(Value * MouseSensitivity);
-	}
-}
-
-void AMazePlayerCharacter::Turn(float Value)
-{
-	if (Value != 0.0f)
-	{
-		AddControllerYawInput(Value * MouseSensitivity);
-	}
-}
-
-void AMazePlayerCharacter::StartJump()
+void AMazePlayerCharacter::StartJump(const FInputActionValue& Value)
 {
 	Jump();
 }
 
-void AMazePlayerCharacter::StopJump()
+void AMazePlayerCharacter::StopJump(const FInputActionValue& Value)
 {
 	StopJumping();
+}
+
+void AMazePlayerCharacter::PerformSwordAttack(const FInputActionValue& Value)
+{
+	SwingSword();
+}
+
+void AMazePlayerCharacter::ActivateSuperJump(const FInputActionValue& Value)
+{
+	UseSuperJump();
+}
+
+void AMazePlayerCharacter::ActivateFlashBomb(const FInputActionValue& Value)
+{
+	UseFlashBomb();
 }
 
 void AMazePlayerCharacter::SwingSword()
