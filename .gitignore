@@ -39,3 +39,68 @@
 
 # debug information files
 *.dwo
+
+# Unreal Engine build artifacts
+Binaries/
+Build/
+Intermediate/
+DerivedDataCache/
+
+# Unreal Editor generated files
+Saved/Autosaves/
+Saved/Backup/
+Saved/Logs/
+Saved/Config/Windows*/
+Saved/Config/Mac*/
+Saved/Config/Linux*/
+Saved/Crashes/
+Saved/Screenshots/
+
+# Keep important saved config
+!Saved/Config/
+Saved/Config/*
+!Saved/Config/CrashReportClient/
+
+# IDE and platform files
+.vs/
+.vscode/
+*.sln
+*.xcworkspace/
+*.xcodeproj/
+*.VC.db
+*.VC.opendb
+*.suo
+*.user
+.idea/
+
+# macOS
+.DS_Store
+._*
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Visual Studio cache/options
+.vs/
+*.ncb
+*.opensdf
+*.sdf
+*.cachefile
+*.VC.db
+*.VC.VC.opendb
+
+# VS Code
+.vscode/
+
+# Rider
+.idea/
+*.sln.iml
+
+# Keep actual game content
+!Content/
+!Content/Maps/
+!Content/Materials/
+!Content/Python/
+!Content/Blueprints/
