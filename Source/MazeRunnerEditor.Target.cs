@@ -8,7 +8,6 @@ public class MazeRunnerEditorTarget : TargetRules
 		Type = TargetType.Editor;
 		DefaultBuildSettings = BuildSettingsVersion.V6;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
-		BuildEnvironment = TargetBuildEnvironment.Unique;
 		ExtraModuleNames.Add("MazeRunner");
 	}
 }
