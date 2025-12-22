@@ -48,6 +48,10 @@ public:
 	UPROPERTY(BlueprintReadWrite, Category = "Game")
 	class AMazeGenerator* MazeGenerator;
 
+	// Level exit trigger reference
+	UPROPERTY(BlueprintReadWrite, Category = "Game")
+	class ALevelExitTrigger* LevelExitTrigger;
+
 	// Add score
 	UFUNCTION(BlueprintCallable, Category = "Game")
 	void AddScore(int32 Points);
@@ -67,6 +71,10 @@ public:
 	// Get current level time
 	UFUNCTION(BlueprintCallable, Category = "Game")
 	float GetCurrentLevelTime() const;
+
+	// Check if player is outside maze bounds
+	UFUNCTION(BlueprintCallable, Category = "Game")
+	bool IsPlayerOutsideMaze() const;
 
 protected:
 	virtual void BeginPlay() override;

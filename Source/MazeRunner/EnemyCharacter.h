@@ -25,15 +25,15 @@ public:
 
 	// Movement speed
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy")
-	float MovementSpeed = 400.0f;
+	float MovementSpeed = 300.0f;
 
 	// Patrol speed
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy")
-	float PatrolSpeed = 300.0f;
+	float PatrolSpeed = 200.0f;
 
 	// Chase speed
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy")
-	float ChaseSpeed = 500.0f;
+	float ChaseSpeed = 350.0f;
 
 	// Detection range
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy")

@@ -2,6 +2,7 @@
 #include "MazePlayerCharacter.h"
 #include "MazeGenerator.h"
 #include "EnemyCharacter.h"
+#include "LevelExitTrigger.h"
 #include "MazeRunnerHUD.h"
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
@@ -57,6 +58,13 @@ void AMazeRunnerGameMode::BeginPlay()
 void AMazeRunnerGameMode::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	// Check if player escaped the maze
+	if (IsPlayerOutsideMaze())
+	{
+		UE_LOG(LogTemp, Log, TEXT("Player escaped the maze!"));
+		CompleteLevel();
+	}
 }
 
 void AMazeRunnerGameMode::InitializeLevel()
@@ -87,6 +95,28 @@ void AMazeRunnerGameMode::InitializeLevel()
 				// Fallback if casting fails
 				PlayerPawn->SetActorLocation(SpawnLocation);
 			}
+		}
+
+		// Spawn level exit trigger
+		FVector ExitLocation = MazeGenerator->GetExitLocation();
+		FActorSpawnParameters ExitSpawnParams;
+
+		// Destroy old exit trigger if it exists
+		if (LevelExitTrigger)
+		{
+			LevelExitTrigger->Destroy();
+		}
+
+		LevelExitTrigger = GetWorld()->SpawnActor<ALevelExitTrigger>(
+			ALevelExitTrigger::StaticClass(),
+			ExitLocation,
+			FRotator::ZeroRotator,
+			ExitSpawnParams
+		);
+
+		if (LevelExitTrigger)
+		{
+			UE_LOG(LogTemp, Log, TEXT("Spawned level exit at %s"), *ExitLocation.ToString());
 		}
 
 		// Spawn enemies
@@ -123,7 +153,15 @@ void AMazeRunnerGameMode::CompleteLevel()
 		UE_LOG(LogTemp, Log, TEXT("Time Bonus: %d points!"), TimeBonus);
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("Level %d completed in %.1f seconds!"), CurrentLevel, CompletionTime);
+	UE_LOG(LogTemp, Warning, TEXT("=== LEVEL %d COMPLETE! ==="), CurrentLevel);
+	UE_LOG(LogTemp, Warning, TEXT("Completion Time: %.1f seconds"), CompletionTime);
+	UE_LOG(LogTemp, Warning, TEXT("Level Score: %d points"), LevelCompletionScore);
+	if (TimeBonus > 0)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Time Bonus: %d points"), TimeBonus);
+	}
+	UE_LOG(LogTemp, Warning, TEXT("Total Score: %d"), CurrentScore);
+	UE_LOG(LogTemp, Warning, TEXT("Starting Level %d in 3 seconds..."), CurrentLevel + 1);
 
 	// Start next level after delay
 	FTimerHandle LevelTransitionTimer;
@@ -175,4 +213,35 @@ int32 AMazeRunnerGameMode::CalculateTimeBonus(float CompletionTime) const
 
 	float TimeSaved = TargetLevelTime - CompletionTime;
 	return FMath::RoundToInt(TimeSaved * TimeBonusMultiplier);
+}
+
+bool AMazeRunnerGameMode::IsPlayerOutsideMaze() const
+{
+	if (!MazeGenerator)
+	{
+		return false;
+	}
+
+	APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
+	if (!PlayerPawn)
+	{
+		return false;
+	}
+
+	// Get player location relative to maze
+	FVector PlayerLocation = PlayerPawn->GetActorLocation();
+	FVector MazeLocation = MazeGenerator->GetActorLocation();
+	FVector RelativeLocation = PlayerLocation - MazeLocation;
+
+	// Check if player is outside maze bounds
+	float MazeWidth = MazeGenerator->MazeWidth * MazeGenerator->CellSize;
+	float MazeHeight = MazeGenerator->MazeHeight * MazeGenerator->CellSize;
+	float WallHeight = MazeGenerator->WallHeight;
+
+	// Player needs to be above the wall height and outside the maze bounds
+	bool bAboveWalls = RelativeLocation.Z > WallHeight;
+	bool bOutsideBounds = RelativeLocation.X < 0 || RelativeLocation.X > MazeWidth ||
+	                      RelativeLocation.Y < 0 || RelativeLocation.Y > MazeHeight;
+
+	return bAboveWalls && bOutsideBounds;
 }
