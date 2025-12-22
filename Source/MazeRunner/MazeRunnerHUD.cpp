@@ -5,6 +5,7 @@
 #include "UObject/ConstructorHelpers.h"
 #include "MazePlayerCharacter.h"
 #include "MazeRunnerGameMode.h"
+#include "MazeGenerator.h"
 #include "Kismet/GameplayStatics.h"
 
 AMazeRunnerHUD::AMazeRunnerHUD()
@@ -36,6 +37,7 @@ void AMazeRunnerHUD::DrawHUD()
 	DrawScore();
 	DrawLevelInfo();
 	DrawPowerUps();
+	DrawCompass();
 }
 
 void AMazeRunnerHUD::DrawCrosshair()
@@ -154,4 +156,72 @@ void AMazeRunnerHUD::DrawPowerUps()
 	FString FlashBombText = FString::Printf(TEXT("Flash Bombs: %d [E]"), Player->FlashBombCharges);
 	FLinearColor FlashBombColor = Player->FlashBombCharges > 0 ? FLinearColor(1.0f, 1.0f, 0.0f) : FLinearColor(0.5f, 0.5f, 0.5f);
 	DrawText(FlashBombText, FlashBombColor, 20.0f, StartY + LineHeight, HUDFont, 1.0f, false);
+}
+
+void AMazeRunnerHUD::DrawCompass()
+{
+	AMazeRunnerGameMode* GameMode = Cast<AMazeRunnerGameMode>(UGameplayStatics::GetGameMode(GetWorld()));
+	APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
+
+	if (!GameMode || !GameMode->MazeGenerator || !PlayerPawn)
+	{
+		return;
+	}
+
+	FVector ExitLocation = GameMode->MazeGenerator->GetExitLocation();
+	FVector PlayerLocation = PlayerPawn->GetActorLocation();
+	FRotator PlayerRotation = PlayerPawn->GetActorRotation();
+
+	// Calculate direction to exit
+	FVector DirectionToExit = ExitLocation - PlayerLocation;
+	DirectionToExit.Z = 0.0f; // Ignore height difference
+	DirectionToExit.Normalize();
+
+	// Calculate angle difference (Yaw)
+	float TargetYaw = DirectionToExit.Rotation().Yaw;
+	float PlayerYaw = PlayerRotation.Yaw;
+	float DeltaYaw = TargetYaw - PlayerYaw;
+
+	// Normalize angle to -180 to 180
+	DeltaYaw = FRotator::NormalizeAxis(DeltaYaw);
+
+	// Compass position (Top Right)
+	float CompassRadius = 40.0f;
+	float CenterX = Canvas->SizeX - CompassRadius - 30.0f;
+	float CenterY = CompassRadius + 30.0f;
+
+	// Draw compass circle background
+	DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, 0.5f), CenterX - CompassRadius, CenterY - CompassRadius, CompassRadius * 2, CompassRadius * 2);
+
+	// Draw N, S, E, W letters
+	// We need to rotate these based on player rotation so "N" is always North world-space?
+	// User request: "If the user is facing toward the exit, the compass arrow would thus be 'up'."
+	// This implies the arrow rotates relative to the HUD "Up". 
+	// The compass circle represents the world relative to the player? Or the player relative to the world?
+	// Request: "whenever the user turns, the arrow on the compass will rotate too."
+	// Request: "If the user is facing toward the exit, the compass arrow would thus be 'up'."
+	// This means the arrow points to the destination relative to the player's forward vector.
+
+	// Convert angle to radians for screen coordinates
+	// Screen Y is Down. 0 degrees (Up) corresponds to -Y.
+	// 90 degrees (Right) corresponds to +X.
+	float AngleRad = FMath::DegreesToRadians(DeltaYaw - 90.0f); // -90 offset because 0 deg is usually Right in math, but we want 0 deg Delta to be Up (-Y)
+
+	float ArrowLength = CompassRadius * 0.8f;
+	float EndX = CenterX + FMath::Cos(AngleRad) * ArrowLength;
+	float EndY = CenterY + FMath::Sin(AngleRad) * ArrowLength;
+
+	// Draw arrow line
+	DrawLine(CenterX, CenterY, EndX, EndY, FLinearColor::Yellow, 3.0f);
+
+	// Draw tip of arrow
+	float TipSize = 10.0f;
+	float TipAngle1 = AngleRad + FMath::DegreesToRadians(150.0f);
+	float TipAngle2 = AngleRad - FMath::DegreesToRadians(150.0f);
+
+	DrawLine(EndX, EndY, EndX + FMath::Cos(TipAngle1) * TipSize, EndY + FMath::Sin(TipAngle1) * TipSize, FLinearColor::Yellow, 3.0f);
+	DrawLine(EndX, EndY, EndX + FMath::Cos(TipAngle2) * TipSize, EndY + FMath::Sin(TipAngle2) * TipSize, FLinearColor::Yellow, 3.0f);
+
+	// Label
+	DrawText(TEXT("EXIT"), FLinearColor::Yellow, CenterX - 15.0f, CenterY + CompassRadius + 5.0f, HUDFont, 0.8f, false);
 }

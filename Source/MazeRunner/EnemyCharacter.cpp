@@ -12,24 +12,25 @@ AEnemyCharacter::AEnemyCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	// Setup capsule collision
-	GetCapsuleComponent()->InitCapsuleSize(42.0f, 96.0f);
-	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-	GetCapsuleComponent()->SetCollisionResponseToAllChannels(ECR_Block);
-	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+		// Setup capsule collision
+		GetCapsuleComponent()->InitCapsuleSize(50.0f, 180.0f); // Doubled height
+		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		GetCapsuleComponent()->SetCollisionResponseToAllChannels(ECR_Block);
+		GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
 
-	// Setup visual mesh
-	EnemyMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("EnemyMesh"));
-	EnemyMesh->SetupAttachment(RootComponent);
+		// Setup visual mesh
+		EnemyMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("EnemyMesh"));
+		EnemyMesh->SetupAttachment(RootComponent);
 
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> EnemyMeshAsset(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-	if (EnemyMeshAsset.Succeeded())
-	{
-		EnemyMesh->SetStaticMesh(EnemyMeshAsset.Object);
-		EnemyMesh->SetRelativeScale3D(FVector(0.75f, 0.75f, 1.75f));
-		EnemyMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -90.0f));
-	}
-
+		static ConstructorHelpers::FObjectFinder<UStaticMesh> EnemyMeshAsset(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+		if (EnemyMeshAsset.Succeeded())
+		{
+			EnemyMesh->SetStaticMesh(EnemyMeshAsset.Object);
+			// Doubled Z scale from 1.75 to 3.5, kept XY same
+			EnemyMesh->SetRelativeScale3D(FVector(0.75f, 0.75f, 3.5f));
+			// Adjust location to match new height (bottom of capsule)
+			EnemyMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -180.0f));
+		}
 	// Setup overlap events
 	GetCapsuleComponent()->OnComponentBeginOverlap.AddDynamic(this, &AEnemyCharacter::OnOverlapBegin);
 
@@ -95,29 +96,22 @@ void AEnemyCharacter::PatrolBehavior()
 {
 	GetCharacterMovement()->MaxWalkSpeed = PatrolSpeed;
 
-	AAIController* AIController = Cast<AAIController>(GetController());
-	if (!AIController)
+	// Simple random movement
+	PatrolWaitTimer += GetWorld()->GetDeltaSeconds();
+
+	// Change direction every few seconds
+	if (PatrolWaitTimer >= PatrolWaitTime)
 	{
-		return;
+		// Pick a new random direction
+		float RandomYaw = FMath::RandRange(-180.0f, 180.0f);
+		FRotator NewRotation(0, RandomYaw, 0);
+		PatrolTarget = NewRotation.Vector(); // Store direction in PatrolTarget for reuse
+		PatrolWaitTimer = 0.0f;
+		PatrolWaitTime = FMath::RandRange(2.0f, 5.0f);
 	}
 
-	// Check if reached patrol point
-	float DistanceToTarget = FVector::Dist(GetActorLocation(), PatrolTarget);
-	if (DistanceToTarget < 100.0f)
-	{
-		// Wait at patrol point
-		PatrolWaitTimer += GetWorld()->GetDeltaSeconds();
-		if (PatrolWaitTimer >= PatrolWaitTime)
-		{
-			PatrolTarget = GetRandomPatrolPoint();
-			PatrolWaitTimer = 0.0f;
-		}
-	}
-	else
-	{
-		// Move to patrol point
-		AIController->MoveToLocation(PatrolTarget, 50.0f);
-	}
+	// Move in the current direction
+	AddMovementInput(PatrolTarget, 0.5f); // Half speed for patrol
 }
 
 void AEnemyCharacter::ChaseBehavior()
@@ -129,11 +123,17 @@ void AEnemyCharacter::ChaseBehavior()
 		return;
 	}
 
-	AAIController* AIController = Cast<AAIController>(GetController());
-	if (AIController)
-	{
-		AIController->MoveToActor(CurrentTarget, 50.0f);
-	}
+	// Move directly towards target
+	FVector Direction = (CurrentTarget->GetActorLocation() - GetActorLocation()).GetSafeNormal();
+
+	// Flatten direction to 2D (ignore Z difference)
+	Direction.Z = 0;
+	Direction.Normalize();
+
+	AddMovementInput(Direction, 1.0f);
+
+	// Orient rotation to face player immediately for better look
+	SetActorRotation(Direction.Rotation());
 }
 
 FVector AEnemyCharacter::GetRandomPatrolPoint()

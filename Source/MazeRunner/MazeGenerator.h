@@ -14,10 +14,10 @@ public:
 
 	// Maze dimensions
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Maze")
-	int32 MazeWidth = 21;
+	int32 MazeWidth = 11;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Maze")
-	int32 MazeHeight = 21;
+	int32 MazeHeight = 11;
 
 	// Cell size in Unreal units
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Maze")

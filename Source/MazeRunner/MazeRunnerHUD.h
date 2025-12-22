@@ -28,4 +28,5 @@ private:
 	void DrawLevelInfo();
 	void DrawPowerUps();
 	void DrawCrosshair();
+	void DrawCompass();
 };
