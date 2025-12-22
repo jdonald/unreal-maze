@@ -87,7 +87,7 @@ void AMazeRunnerHUD::DrawHealthBar()
 	// Health bar
 	float HealthPercentage = Player->CurrentHealth / Player->MaxHealth;
 	FLinearColor HealthColor = HealthPercentage > 0.5f ? FLinearColor::Green :
-		(HealthPercentage > 0.25f ? FLinearColor::Yellow : FLinearColor::Red);
+		(HealthPercentage > 0.25f ? FLinearColor(1.0f, 1.0f, 0.0f) : FLinearColor::Red);
 
 	DrawRect(HealthColor, BarX, BarY, BarWidth * HealthPercentage, BarHeight);
 
@@ -147,11 +147,11 @@ void AMazeRunnerHUD::DrawPowerUps()
 
 	// Super Jump
 	FString SuperJumpText = FString::Printf(TEXT("Super Jumps: %d [Q]"), Player->SuperJumpCharges);
-	FLinearColor SuperJumpColor = Player->SuperJumpCharges > 0 ? FLinearColor::Cyan : FLinearColor::Gray;
+	FLinearColor SuperJumpColor = Player->SuperJumpCharges > 0 ? FLinearColor(0.0f, 1.0f, 1.0f) : FLinearColor(0.5f, 0.5f, 0.5f);
 	DrawText(SuperJumpText, SuperJumpColor, 20.0f, StartY, HUDFont, 1.0f, false);
 
 	// Flash Bomb
 	FString FlashBombText = FString::Printf(TEXT("Flash Bombs: %d [E]"), Player->FlashBombCharges);
-	FLinearColor FlashBombColor = Player->FlashBombCharges > 0 ? FLinearColor::Yellow : FLinearColor::Gray;
+	FLinearColor FlashBombColor = Player->FlashBombCharges > 0 ? FLinearColor(1.0f, 1.0f, 0.0f) : FLinearColor(0.5f, 0.5f, 0.5f);
 	DrawText(FlashBombText, FlashBombColor, 20.0f, StartY + LineHeight, HUDFont, 1.0f, false);
 }
