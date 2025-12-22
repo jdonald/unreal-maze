@@ -39,6 +39,18 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Maze")
 	UMaterialInterface* HedgeMaterial;
 
+	// Floor mesh (optional, defaults to HedgeMesh if not set)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Maze")
+	UStaticMesh* FloorMesh;
+
+	// Floor material (optional)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Maze")
+	UMaterialInterface* FloorMaterial;
+
+	// Floor thickness
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Maze")
+	float FloorThickness = 50.0f;
+
 	// Generate the maze
 	UFUNCTION(BlueprintCallable, Category = "Maze")
 	void GenerateMaze();
@@ -66,12 +78,17 @@ private:
 	UPROPERTY()
 	TArray<UStaticMeshComponent*> WallComponents;
 
+	// Generated floor actors
+	UPROPERTY()
+	TArray<UStaticMeshComponent*> FloorComponents;
+
 	// Generate maze using recursive backtracking
 	void GenerateMazeData();
 	void CarvePassagesFrom(int32 X, int32 Y, TArray<TArray<bool>>& Visited);
 
 	// Create visual representation
 	void CreateMazeWalls();
+	void CreateMazeFloor();
 
 	// Helper to check if position is valid
 	bool IsValidPosition(int32 X, int32 Y) const;

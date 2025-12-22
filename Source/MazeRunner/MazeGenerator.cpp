@@ -11,6 +11,14 @@ AMazeGenerator::AMazeGenerator()
 	// Create root component
 	USceneComponent* Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	RootComponent = Root;
+
+	// Load default cube mesh
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMeshAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	if (CubeMeshAsset.Succeeded())
+	{
+		HedgeMesh = CubeMeshAsset.Object;
+		FloorMesh = CubeMeshAsset.Object;
+	}
 }
 
 void AMazeGenerator::BeginPlay()
@@ -22,6 +30,7 @@ void AMazeGenerator::GenerateMaze()
 {
 	ClearMaze();
 	GenerateMazeData();
+	CreateMazeFloor();
 	CreateMazeWalls();
 }
 
@@ -36,6 +45,17 @@ void AMazeGenerator::ClearMaze()
 		}
 	}
 	WallComponents.Empty();
+
+	// Remove all existing floors
+	for (UStaticMeshComponent* Floor : FloorComponents)
+	{
+		if (Floor)
+		{
+			Floor->DestroyComponent();
+		}
+	}
+	FloorComponents.Empty();
+
 	MazeGrid.Empty();
 }
 
@@ -119,6 +139,69 @@ void AMazeGenerator::CarvePassagesFrom(int32 X, int32 Y, TArray<TArray<bool>>& V
 			CarvePassagesFrom(NewX, NewY, Visited);
 		}
 	}
+}
+
+void AMazeGenerator::CreateMazeFloor()
+{
+	UStaticMesh* MeshToUse = FloorMesh ? FloorMesh : HedgeMesh;
+
+	if (!MeshToUse)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("No mesh available for floor generation!"));
+		return;
+	}
+
+	// Create floor tiles for the entire grid area
+	for (int32 Y = 0; Y < MazeHeight; Y++)
+	{
+		for (int32 X = 0; X < MazeWidth; X++)
+		{
+			// Create floor component
+			FString ComponentName = FString::Printf(TEXT("Floor_%d_%d"), X, Y);
+			UStaticMeshComponent* FloorComponent = NewObject<UStaticMeshComponent>(this, FName(*ComponentName));
+
+			if (FloorComponent)
+			{
+				FloorComponent->SetupAttachment(RootComponent);
+				FloorComponent->SetStaticMesh(MeshToUse);
+
+				if (FloorMaterial)
+				{
+					FloorComponent->SetMaterial(0, FloorMaterial);
+				}
+				else if (HedgeMaterial && !FloorMesh)
+				{
+					// Use hedge material if using hedge mesh as fallback
+					FloorComponent->SetMaterial(0, HedgeMaterial);
+				}
+
+				// Position the floor below Z=0
+				FVector Location(
+					X * CellSize,
+					Y * CellSize,
+					-FloorThickness / 2.0f
+				);
+				FloorComponent->SetWorldLocation(GetActorLocation() + Location);
+
+				// Scale to match cell size
+				FVector Scale(
+					CellSize / 100.0f,
+					CellSize / 100.0f,
+					FloorThickness / 100.0f
+				);
+				FloorComponent->SetWorldScale3D(Scale);
+
+				// Enable collision
+				FloorComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+				FloorComponent->SetCollisionResponseToAllChannels(ECR_Block);
+
+				FloorComponent->RegisterComponent();
+				FloorComponents.Add(FloorComponent);
+			}
+		}
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("Maze floor generated with %d tiles"), FloorComponents.Num());
 }
 
 void AMazeGenerator::CreateMazeWalls()
