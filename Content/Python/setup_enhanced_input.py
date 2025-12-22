@@ -48,12 +48,13 @@ def create_enhanced_input_assets():
             return unreal.load_asset(action_path)
 
     # Create all input actions
+    # Note: UE 5.7 uses AXIS2D for 2D vectors and BOOLEAN for digital/bool inputs
     create_input_action("IA_Move", unreal.InputActionValueType.AXIS2D, "2D Vector for WASD")
     create_input_action("IA_Look", unreal.InputActionValueType.AXIS2D, "2D Vector for mouse")
-    create_input_action("IA_Jump", unreal.InputActionValueType.DIGITAL, "Boolean for spacebar")
-    create_input_action("IA_Sword", unreal.InputActionValueType.DIGITAL, "Boolean for Ctrl")
-    create_input_action("IA_SuperJump", unreal.InputActionValueType.DIGITAL, "Boolean for Q")
-    create_input_action("IA_FlashBomb", unreal.InputActionValueType.DIGITAL, "Boolean for E")
+    create_input_action("IA_Jump", unreal.InputActionValueType.BOOLEAN, "Boolean for spacebar")
+    create_input_action("IA_Sword", unreal.InputActionValueType.BOOLEAN, "Boolean for Ctrl")
+    create_input_action("IA_SuperJump", unreal.InputActionValueType.BOOLEAN, "Boolean for Q")
+    create_input_action("IA_FlashBomb", unreal.InputActionValueType.BOOLEAN, "Boolean for E")
 
     print("\n[2/7] Creating Input Mapping Context...")
 
