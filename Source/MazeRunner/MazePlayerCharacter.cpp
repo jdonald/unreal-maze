@@ -96,18 +96,39 @@ void AMazePlayerCharacter::Tick(float DeltaTime)
 		const FRotator Rotation = Controller ? Controller->GetControlRotation() : GetActorRotation();
 		const FRotator YawRotation(0, Rotation.Yaw, 0);
 		const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
-		AddMovementInput(ForwardDirection, 0.5f);
+		AddMovementInput(ForwardDirection, 1.0f);
 
 		// Turn left gradually
 		AddControllerYawInput(-0.3f);
 
-		// Jump periodically (every 2 seconds)
+		// Also test pitch (up/down look)
+		AddControllerPitchInput(0.1f);
+
+		// Jump periodically - use LaunchCharacter as alternative test
 		static float JumpTimer = 0.0f;
 		JumpTimer += DeltaTime;
 		if (JumpTimer > 2.0f)
 		{
+			// Try both methods
 			Jump();
+			LaunchCharacter(FVector(0, 0, 500.0f), false, true);
 			JumpTimer = 0.0f;
+			UE_LOG(LogTemp, Warning, TEXT("DEBUG: Attempting jump! IsMovingOnGround=%d, Velocity=%s"),
+				GetCharacterMovement()->IsMovingOnGround(),
+				*GetVelocity().ToString());
+		}
+
+		// Log movement state every second
+		static float LogTimer = 0.0f;
+		LogTimer += DeltaTime;
+		if (LogTimer > 1.0f)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("DEBUG: Pos=%s, Vel=%s, OnGround=%d, MovementMode=%d"),
+				*GetActorLocation().ToString(),
+				*GetVelocity().ToString(),
+				GetCharacterMovement()->IsMovingOnGround(),
+				(int)GetCharacterMovement()->MovementMode.GetValue());
+			LogTimer = 0.0f;
 		}
 	}
 
