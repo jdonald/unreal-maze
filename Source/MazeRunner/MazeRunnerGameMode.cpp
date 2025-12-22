@@ -5,11 +5,21 @@
 #include "MazeRunnerHUD.h"
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
+#include "UObject/ConstructorHelpers.h"
 
 AMazeRunnerGameMode::AMazeRunnerGameMode()
 {
-	// Set default pawn class to our player character
-	DefaultPawnClass = AMazePlayerCharacter::StaticClass();
+	// Set default pawn class to BP_Player blueprint (which has Input Actions configured)
+	static ConstructorHelpers::FClassFinder<APawn> PlayerBPClass(TEXT("/Game/Blueprints/BP_Player"));
+	if (PlayerBPClass.Succeeded())
+	{
+		DefaultPawnClass = PlayerBPClass.Class;
+	}
+	else
+	{
+		// Fallback to C++ class if blueprint not found
+		DefaultPawnClass = AMazePlayerCharacter::StaticClass();
+	}
 
 	// Set HUD class
 	HUDClass = AMazeRunnerHUD::StaticClass();
