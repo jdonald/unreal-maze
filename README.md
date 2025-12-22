@@ -1,6 +1,8 @@
 # Maze Runner - 3D FPS Maze Game
 
-A fast-paced 3D first-person maze-running game built with Unreal Engine 5, featuring procedurally generated mazes, enemy AI, power-ups, and a comprehensive scoring system.
+A 3D first-person maze-running game built with Unreal Engine 5, featuring procedurally generated mazes, enemy AI, power-ups, and a scoring system.
+
+![sample screenshot](screenshot.png)
 
 ## Game Features
 
