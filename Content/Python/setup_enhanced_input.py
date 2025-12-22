@@ -29,95 +29,49 @@ def create_enhanced_input_assets():
 
     print("\n[1/7] Creating Input Actions...")
 
-    # Create IA_Move (Vector2D for WASD)
-    move_action_path = f"{input_folder}/IA_Move"
-    if not editor_asset_lib.does_asset_exist(move_action_path):
-        move_action_factory = unreal.InputActionFactory()
-        move_action = asset_tools.create_asset("IA_Move", input_folder, unreal.InputAction, move_action_factory)
-        if move_action:
-            move_action.set_editor_property("value_type", unreal.InputActionValueType.AXIS2D)
-            unreal.EditorAssetLibrary.save_asset(move_action_path)
-            print("  ✓ Created IA_Move (2D Vector for WASD)")
-    else:
-        print("  ✓ IA_Move already exists")
+    # Helper function to create an input action
+    def create_input_action(name, value_type, description):
+        action_path = f"{input_folder}/{name}"
+        if not editor_asset_lib.does_asset_exist(action_path):
+            # In UE5, pass None as factory - engine infers correct factory from asset class
+            action = asset_tools.create_asset(name, input_folder, unreal.InputAction, None)
+            if action:
+                action.set_editor_property("value_type", value_type)
+                unreal.EditorAssetLibrary.save_asset(action_path)
+                print(f"  + Created {name} ({description})")
+                return action
+            else:
+                print(f"  ! Failed to create {name}")
+                return None
+        else:
+            print(f"  - {name} already exists")
+            return unreal.load_asset(action_path)
 
-    # Create IA_Look (Vector2D for mouse)
-    look_action_path = f"{input_folder}/IA_Look"
-    if not editor_asset_lib.does_asset_exist(look_action_path):
-        look_action_factory = unreal.InputActionFactory()
-        look_action = asset_tools.create_asset("IA_Look", input_folder, unreal.InputAction, look_action_factory)
-        if look_action:
-            look_action.set_editor_property("value_type", unreal.InputActionValueType.AXIS2D)
-            unreal.EditorAssetLibrary.save_asset(look_action_path)
-            print("  ✓ Created IA_Look (2D Vector for mouse)")
-    else:
-        print("  ✓ IA_Look already exists")
-
-    # Create IA_Jump (Boolean for spacebar)
-    jump_action_path = f"{input_folder}/IA_Jump"
-    if not editor_asset_lib.does_asset_exist(jump_action_path):
-        jump_action_factory = unreal.InputActionFactory()
-        jump_action = asset_tools.create_asset("IA_Jump", input_folder, unreal.InputAction, jump_action_factory)
-        if jump_action:
-            jump_action.set_editor_property("value_type", unreal.InputActionValueType.BOOLEAN)
-            unreal.EditorAssetLibrary.save_asset(jump_action_path)
-            print("  ✓ Created IA_Jump (Boolean for spacebar)")
-    else:
-        print("  ✓ IA_Jump already exists")
-
-    # Create IA_Sword (Boolean for Ctrl)
-    sword_action_path = f"{input_folder}/IA_Sword"
-    if not editor_asset_lib.does_asset_exist(sword_action_path):
-        sword_action_factory = unreal.InputActionFactory()
-        sword_action = asset_tools.create_asset("IA_Sword", input_folder, unreal.InputAction, sword_action_factory)
-        if sword_action:
-            sword_action.set_editor_property("value_type", unreal.InputActionValueType.BOOLEAN)
-            unreal.EditorAssetLibrary.save_asset(sword_action_path)
-            print("  ✓ Created IA_Sword (Boolean for Ctrl)")
-    else:
-        print("  ✓ IA_Sword already exists")
-
-    # Create IA_SuperJump (Boolean for Q)
-    superjump_action_path = f"{input_folder}/IA_SuperJump"
-    if not editor_asset_lib.does_asset_exist(superjump_action_path):
-        superjump_action_factory = unreal.InputActionFactory()
-        superjump_action = asset_tools.create_asset("IA_SuperJump", input_folder, unreal.InputAction, superjump_action_factory)
-        if superjump_action:
-            superjump_action.set_editor_property("value_type", unreal.InputActionValueType.BOOLEAN)
-            unreal.EditorAssetLibrary.save_asset(superjump_action_path)
-            print("  ✓ Created IA_SuperJump (Boolean for Q)")
-    else:
-        print("  ✓ IA_SuperJump already exists")
-
-    # Create IA_FlashBomb (Boolean for E)
-    flashbomb_action_path = f"{input_folder}/IA_FlashBomb"
-    if not editor_asset_lib.does_asset_exist(flashbomb_action_path):
-        flashbomb_action_factory = unreal.InputActionFactory()
-        flashbomb_action = asset_tools.create_asset("IA_FlashBomb", input_folder, unreal.InputAction, flashbomb_action_factory)
-        if flashbomb_action:
-            flashbomb_action.set_editor_property("value_type", unreal.InputActionValueType.BOOLEAN)
-            unreal.EditorAssetLibrary.save_asset(flashbomb_action_path)
-            print("  ✓ Created IA_FlashBomb (Boolean for E)")
-    else:
-        print("  ✓ IA_FlashBomb already exists")
+    # Create all input actions
+    create_input_action("IA_Move", unreal.InputActionValueType.AXIS2D, "2D Vector for WASD")
+    create_input_action("IA_Look", unreal.InputActionValueType.AXIS2D, "2D Vector for mouse")
+    create_input_action("IA_Jump", unreal.InputActionValueType.DIGITAL, "Boolean for spacebar")
+    create_input_action("IA_Sword", unreal.InputActionValueType.DIGITAL, "Boolean for Ctrl")
+    create_input_action("IA_SuperJump", unreal.InputActionValueType.DIGITAL, "Boolean for Q")
+    create_input_action("IA_FlashBomb", unreal.InputActionValueType.DIGITAL, "Boolean for E")
 
     print("\n[2/7] Creating Input Mapping Context...")
 
     # Create IMC_Default
     imc_path = f"{input_folder}/IMC_Default"
     if not editor_asset_lib.does_asset_exist(imc_path):
-        imc_factory = unreal.InputMappingContextFactory()
-        imc = asset_tools.create_asset("IMC_Default", input_folder, unreal.InputMappingContext, imc_factory)
+        # In UE5, pass None as factory - engine infers correct factory from asset class
+        imc = asset_tools.create_asset("IMC_Default", input_folder, unreal.InputMappingContext, None)
         if imc:
-            print("  ✓ Created IMC_Default")
+            print("  + Created IMC_Default")
 
             # Note: We cannot programmatically add mappings via Python in UE 5.7
             # The user will need to manually add key mappings in the editor
             unreal.EditorAssetLibrary.save_asset(imc_path)
         else:
-            print("  ✗ Failed to create IMC_Default")
+            print("  ! Failed to create IMC_Default")
     else:
-        print("  ✓ IMC_Default already exists")
+        print("  - IMC_Default already exists")
         imc = unreal.load_asset(imc_path)
 
     print("\n[3/7] Configuring Player Character Blueprint...")
