@@ -122,6 +122,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Health")
 	void Respawn();
 
+	UFUNCTION(BlueprintCallable, Category = "GamePlay")
+	void SetSpawnLocation(FVector Location, FRotator Rotation);
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;

@@ -89,49 +89,6 @@ void AMazePlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	// DEBUG: Automatic movement to test if movement system works
-	// Remove this block once input is confirmed working
-	{
-		// Walk forward
-		const FRotator Rotation = Controller ? Controller->GetControlRotation() : GetActorRotation();
-		const FRotator YawRotation(0, Rotation.Yaw, 0);
-		const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
-		AddMovementInput(ForwardDirection, 1.0f);
-
-		// Turn left gradually
-		AddControllerYawInput(-0.3f);
-
-		// Also test pitch (up/down look)
-		AddControllerPitchInput(0.1f);
-
-		// Jump periodically - use LaunchCharacter as alternative test
-		static float JumpTimer = 0.0f;
-		JumpTimer += DeltaTime;
-		if (JumpTimer > 2.0f)
-		{
-			// Try both methods
-			Jump();
-			LaunchCharacter(FVector(0, 0, 500.0f), false, true);
-			JumpTimer = 0.0f;
-			UE_LOG(LogTemp, Warning, TEXT("DEBUG: Attempting jump! IsMovingOnGround=%d, Velocity=%s"),
-				GetCharacterMovement()->IsMovingOnGround(),
-				*GetVelocity().ToString());
-		}
-
-		// Log movement state every second
-		static float LogTimer = 0.0f;
-		LogTimer += DeltaTime;
-		if (LogTimer > 1.0f)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("DEBUG: Pos=%s, Vel=%s, OnGround=%d, MovementMode=%d"),
-				*GetActorLocation().ToString(),
-				*GetVelocity().ToString(),
-				GetCharacterMovement()->IsMovingOnGround(),
-				(int)GetCharacterMovement()->MovementMode.GetValue());
-			LogTimer = 0.0f;
-		}
-	}
-
 	// Update sword attack cooldown
 	if (!bCanAttack)
 	{
@@ -342,4 +299,10 @@ void AMazePlayerCharacter::Respawn()
 	SetActorRotation(SpawnRotation);
 
 	UE_LOG(LogTemp, Log, TEXT("Player respawned!"));
+}
+
+void AMazePlayerCharacter::SetSpawnLocation(FVector Location, FRotator Rotation)
+{
+	SpawnLocation = Location;
+	SpawnRotation = Rotation;
 }

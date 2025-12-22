@@ -73,14 +73,19 @@ void AMazeRunnerGameMode::InitializeLevel()
 		if (PlayerPawn)
 		{
 			FVector SpawnLocation = MazeGenerator->GetRandomSpawnPoint();
-			PlayerPawn->SetActorLocation(SpawnLocation);
-
+			
 			// Update player spawn location for respawn
 			AMazePlayerCharacter* Player = Cast<AMazePlayerCharacter>(PlayerPawn);
 			if (Player)
 			{
-				// This will be set as the respawn point
+				// Update spawn point and reset player
+				Player->SetSpawnLocation(SpawnLocation, Player->GetActorRotation());
 				Player->Respawn();
+			}
+			else
+			{
+				// Fallback if casting fails
+				PlayerPawn->SetActorLocation(SpawnLocation);
 			}
 		}
 

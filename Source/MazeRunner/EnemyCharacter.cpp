@@ -18,6 +18,18 @@ AEnemyCharacter::AEnemyCharacter()
 	GetCapsuleComponent()->SetCollisionResponseToAllChannels(ECR_Block);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
 
+	// Setup visual mesh
+	EnemyMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("EnemyMesh"));
+	EnemyMesh->SetupAttachment(RootComponent);
+
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> EnemyMeshAsset(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	if (EnemyMeshAsset.Succeeded())
+	{
+		EnemyMesh->SetStaticMesh(EnemyMeshAsset.Object);
+		EnemyMesh->SetRelativeScale3D(FVector(0.75f, 0.75f, 1.75f));
+		EnemyMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -90.0f));
+	}
+
 	// Setup overlap events
 	GetCapsuleComponent()->OnComponentBeginOverlap.AddDynamic(this, &AEnemyCharacter::OnOverlapBegin);
 

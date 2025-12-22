@@ -12,6 +12,10 @@ class MAZERUNNER_API AEnemyCharacter : public ACharacter
 public:
 	AEnemyCharacter();
 
+	// Visual mesh
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy")
+	UStaticMeshComponent* EnemyMesh;
+
 	// Enemy health
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy")
 	float MaxHealth = 100.0f;
